@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code – agentní vývoj a MCP integrace, školení pro vývojáře | ICT Pro</title>
+<meta name="description" content="Dvoudenní praktické školení Claude Code pro zkušené vývojáře: CLAUDE.md, guardrails, hooks, skills, MCP a multi-agentní workflow. Praha nebo online.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nasaďte Claude Code do skutečného vývoje.">
+<meta property="og:description" content="Dvoudenní školení agentního vývoje a MCP integrací pro vývojáře. Praha nebo online.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+/* Písma a barvy podle skoleni-ict.cz. VAG Rounded se z cizí domény nenačte (chybí CORS), pak se použije Nunito. */
+@font-face{font-family:vag-black;src:url(https://www.skoleni-ict.cz/fonts/vag-rounded-ce-black.woff2) format("woff2");font-display:swap}
+@font-face{font-family:vag-light;src:url(https://www.skoleni-ict.cz/fonts/vag-rounded-ce-light.woff2) format("woff2");font-display:swap}
+:root{--bg:#f4f3f2;--card:#fff;--ink:#381a0c;--muted:#706963;--line:#e3e0dd;--accent:#fab90f;--accent-d:#ecac00;--link:#856100;--dark:#563b2c;--head:vag-black,Nunito,Arial,sans-serif;--ui:vag-light,Nunito,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif}
+h3,summary,.btn,.eyebrow,.facts b,.price b{font-family:var(--head)}
+.facts div,.term{font-family:var(--ui)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--head);line-height:1.15;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(2rem,4.6vw,3rem)}
+h2{font-size:clamp(1.6rem,3.5vw,2.3rem);margin-bottom:28px}
+h3{font-size:1.1rem;line-height:1.35;margin-bottom:6px}
+a{color:var(--link)}
+section{padding:64px 0;scroll-margin-top:60px}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:60px;gap:12px}
+.logo{display:block;height:32px;width:auto}
+.btn{display:inline-block;background:var(--accent);color:var(--ink);text-decoration:none;font-weight:700;padding:13px 24px;white-space:nowrap}
+.btn:hover{background:var(--accent-d)}
+.btn.sm{padding:8px 16px;font-size:.95rem}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center}
+.hero>*{min-width:0}
+.eyebrow{color:var(--link);font-weight:700;margin-bottom:14px}
+.lead{font-size:1.2rem;color:var(--muted);margin:20px 0 28px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.demo{background:var(--dark);color:#fff;border-radius:2px;padding:24px;font-size:.95rem}
+.demo p{border-radius:2px;padding:12px 15px;margin-bottom:12px;background:#6d5243}
+.demo p.me{background:var(--accent);color:var(--ink);margin-left:28px}
+.demo small{color:#e3d9d2}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.wrap.facts{padding:0;width:calc(100% - 40px);max-width:1040px}
+.facts div{background:var(--card);padding:18px;color:var(--muted);font-size:.95rem}
+.facts b{display:block;color:var(--ink);font-size:1.3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:2px;padding:22px}
+.card p{color:var(--muted);font-size:.97rem}
+.alt{background:#fff7dc}
+details{background:var(--card);border:1px solid var(--line);border-radius:2px;margin-bottom:10px;padding:14px 20px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:8px}
+.term{display:grid;grid-template-columns:1.3fr 1.6fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:2px;padding:14px 20px;margin-bottom:10px}
+.term[hidden]{display:none}
+.term span{color:var(--muted)}
+.price{margin-top:24px;font-size:1.05rem}
+.price b{font-size:1.8rem}
+.final{background:var(--dark);color:#fff;text-align:center}
+.final p{margin-bottom:24px}
+.final a:not(.btn){color:var(--accent)}
+footer{padding:28px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:800px){
+ .hero{grid-template-columns:1fr}
+ .facts{grid-template-columns:1fr 1fr}
+ .term{grid-template-columns:1fr;gap:6px}
+ .term .btn{text-align:center}
+ section{padding:44px 0}
+}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a href="#" aria-label="ICT Pro – na začátek stránky"><img class="logo" src="https://www.ictpro.cz/css/design/ictpro-logotype.svg" alt="ICT Pro" height="32"></a>
+  <a class="btn sm" href="#terminy">Vybrat termín</a>
+</div></header>
+
+<main>
+<section><div class="wrap hero">
+  <div>
+    <p class="eyebrow">Dvoudenní školení Claude Code pro vývojáře</p>
+    <h1>Nasaďte Claude Code do skutečného vývoje</h1>
+    <p class="lead">Autonomní agentní vývoj a MCP integrace v IDE i v terminálu. Praktická cvičení, code review, testy a bezpečné zavedení AI do práce týmu.</p>
+    <div class="actions">
+      <a class="btn" href="#terminy">Chci se přihlásit</a>
+      <a class="btn ghost" href="#program">Co se naučím</a>
+    </div>
+  </div>
+  <div class="demo" aria-label="Ilustrační ukázka práce s Claude Code">
+    <p class="me">Přidej validaci vstupu do registrace. Nejdřív testy, a nic dalšího neupravuj.</p>
+    <p>Navrhuji plán: 1) testy pro neplatné vstupy, 2) validace, 3) spuštění testů. Můžu začít?</p>
+    <p class="me">Ano. Potom připrav pull request.</p>
+    <p>Testy prošly. Zkontrolujte prosím diff, pak otevřu pull request.</p>
+    <small>Ilustrační ukázka</small>
+  </div>
+</div></section>
+
+<div class="wrap facts">
+  <div><b>2 dny</b>9:00–17:00</div>
+  <div><b>Praha · online</b>hybridní termíny, volíte při objednávce</div>
+  <div><b>15 800 Kč</b>bez DPH za osobu (19 118 Kč s DPH)</div>
+  <div><b>Certifikát</b>ICT Pro o absolvování</div>
+</div>
+
+<section><div class="wrap">
+  <h2>Co si z kurzu odnesete</h2>
+  <div class="grid">
+    <div class="card"><h3>Porozumění agentům</h3><p>Jak fungují jazykové modely a z čeho se skládá agent.</p></div>
+    <div class="card"><h3>Claude Code v IDE i CLI</h3><p>Nastavení a používání ve vývojovém prostředí a v terminálu.</p></div>
+    <div class="card"><h3>Kvalitní CLAUDE.md</h3><p>Správa projektové a uživatelské paměti, aby agent měl správný kontext.</p></div>
+    <div class="card"><h3>Guardrails</h3><p>Plánovací režim, rozsah změn a bezpečnostní limity, které umíte vynutit.</p></div>
+    <div class="card"><h3>TDD s agentem</h3><p>Vývoj a testování kódu a kritická kontrola toho, co AI napsala.</p></div>
+    <div class="card"><h3>Týmovou automatizaci</h3><p>Hooks, vlastní příkazy a skills sdílené v týmu.</p></div>
+    <div class="card"><h3>MCP a multi-agenty</h3><p>Nasazení a správa MCP serverů a pipeline s více agenty.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Pro koho je školení</h2>
+  <div class="grid">
+    <div class="card"><h3>Vývojáři</h3><p>Chcete zapojit AI do svého vývojového workflow.</p></div>
+    <div class="card"><h3>DevOps a platformní inženýři</h3><p>Spravujete MCP a serverové integrace.</p></div>
+    <div class="card"><h3>Tech leadi a architekti</h3><p>Navrhujete agentní řešení.</p></div>
+    <div class="card"><h3>QA a automatizace</h3><p>Testujete a automatizujete vývojové procesy.</p></div>
+  </div>
+  <p style="margin-top:24px"><strong>Předpokládané znalosti:</strong> zkušenost s vývojem softwaru, běžná práce s Gitem a znalost IDE (VS Code, JetBrains apod.).</p>
+  <p>Neprogramujete? Podívejte se na kurz <a class="order" href="https://www.skoleni-ict.cz/kurz/Claude-AI-vibe-coding-a-tvorba-aplikaci-bez-programovani-CLVC.aspx">Claude AI a vibe coding bez programování</a>.</p>
+</div></section>
+
+<section id="program"><div class="wrap">
+  <h2>Program kurzu</h2>
+  <details open><summary>1. Od chatu k agentům</summary><p>Vývoj jazykových modelů, jak fungují uvnitř, co je agent a z čeho se skládá.</p></details>
+  <details><summary>2. Claude Code v IDE</summary><p>Instalace pluginu (VS Code, JetBrains), úpravy přímo v kódu a konverzace v bočním panelu.</p></details>
+  <details><summary>3. Claude Code v terminálu</summary><p>Práce v CLI, kdy je lepší než IDE, vývoj bez čtení kódu.</p></details>
+  <details><summary>4. Kontext pro agenta: CLAUDE.md a paměť</summary><p>Proč kontext rozhoduje o kvalitě, struktura CLAUDE.md, auto-memory, projektová a uživatelská paměť.</p></details>
+  <details><summary>5. Jak napsat dobrý prompt</summary><p>Konkrétnost, příklady, omezení, požadavek na ověření a zpřesňování během úkolu.</p></details>
+  <details><summary>6. Orientace v cizím kódu</summary><p>Delegování otázek na agenta, kdy shrnutí věřit a jak ověřovat tvrzení o architektuře.</p></details>
+  <details><summary>7. Plánování a guardrails</summary><p>Plan mode a shoda na změně před implementací, malé kroky, kontrola rozsahu.</p></details>
+  <details><summary>8. Code review kódu od agenta</summary><p>Čtení AI diffů, vymyšlená API, únava z review a jak jí čelit.</p></details>
+  <details><summary>9. Testy a TDD</summary><p>Proč jsou s AI testy důležitější, TDD s agentem, kontrola vygenerovaných testů.</p></details>
+  <details><summary>10. Git workflow a gh CLI</summary><p>Pull requesty přes gh CLI a kontrola diffů s pomocí AI.</p></details>
+  <details><summary>11. Autonomie a guardrails</summary><p>Režimy default, acceptEdits, plan, auto a bypassPermissions, nastavení autoMode.environment, volba --dangerously-skip-permissions a managed settings pro týmy.</p></details>
+  <details><summary>12. Hooks a vestavěné příkazy</summary><p>PreToolUse, PostToolUse, Stop a další, vynucování konvencí, /loop a /schedule, správa kontextu a konfigurace sezení.</p></details>
+  <details><summary>13. Vlastní příkazy</summary><p>Struktura příkazu v .claude/commands/, šablony s $ARGUMENTS a sdílení v týmu.</p></details>
+  <details><summary>14. Používání skills</summary><p>Čím se skill liší od příkazu, jak ho agent objeví a jak ho použít na reálný úkol.</p></details>
+  <details><summary>15. Tvorba skills</summary><p>Struktura, popis jako spouštěč, balení a distribuce v týmu.</p></details>
+  <details><summary>16. MCP servery v praxi</summary><p>Jak o MCP přemýšlet, MCP server pro Confluence, MCP versus obyčejné CLI.</p></details>
+  <details><summary>17. Vlastní MCP server</summary><p>Protokol MCP do hloubky, struktura serveru a definice nástrojů.</p></details>
+  <details><summary>18. Multi-agent workflow a spec-driven vývoj</summary><p>Sub-agenti (plánovač, vykonavatel, ověřovatel), plugin Superpowers a get-shit-done, kdy se pipeline vyplatí.</p></details>
+  <details><summary>19. Vzdálené ovládání a kanály</summary><p>Claude Code z mobilu nebo druhého počítače, kanálové pluginy (Telegram a další).</p></details>
+  <details><summary>20. Vlastní aplikace od začátku do konce</summary><p>Kontext, plán, testy, pull request. Shrnutí úskalí a firemního nasazení.</p></details>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Máte vše potřebné</h2>
+  <div class="grid">
+    <div class="card"><h3>Licence Claude Code v ceně</h3><p>Založíte si bezplatný účet a na dobu kurzu a týden po něm mu přiřadíme naši licenci.</p></div>
+    <div class="card"><h3>Počítač v učebně</h3><p>Vlastní notebook nepotřebujete.</p></div>
+    <div class="card"><h3>Občerstvení</h3><p>V školicím středisku je káva, nápoje, drobné občerstvení a terasa.</p></div>
+    <div class="card"><h3>Lektor z praxe</h3><p>Učí aktivní vývojář.</p></div>
+  </div>
+</div></section>
+
+<section id="terminy"><div class="wrap">
+  <h2>Vyberte si termín</h2>
+  <div class="term" data-end="2027-02-19"><strong>18.–19. 2. 2027</strong><span>Praha nebo online · garantovaný termín</span><a class="btn sm order" href="https://www.skoleni-ict.cz/Objednavka_kurzu.aspx?K=CLPRG1&amp;T=45278">Objednat</a></div>
+  <div class="term" data-end="2027-05-14"><strong>13.–14. 5. 2027</strong><span>Praha nebo online</span><a class="btn sm order" href="https://www.skoleni-ict.cz/Objednavka_kurzu.aspx?K=CLPRG1&amp;T=45722">Objednat</a></div>
+  <div class="term" data-end="2027-08-06"><strong>5.–6. 8. 2027</strong><span>Praha nebo online</span><a class="btn sm order" href="https://www.skoleni-ict.cz/Objednavka_kurzu.aspx?K=CLPRG1&amp;T=49214">Objednat</a></div>
+  <p class="price"><b>15 800 Kč</b> bez DPH za osobu (19 118 Kč včetně DPH)</p>
+  <p>Školíte celý tým? <a class="order" href="https://www.skoleni-ict.cz/Objednavka_kurzu_na_miru.aspx?K=CLPRG1">Poptejte kurz na míru</a> přizpůsobený vašemu technologickému stacku.</p>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>Máte otázku ke kurzu?</h2>
+  <p>Klára Homolková · <a href="tel:+420775864951">+420 775 864 951</a> · <a href="mailto:klara.homolkova@ictpro.cz">klara.homolkova@ictpro.cz</a></p>
+  <a class="btn" href="#terminy">Vybrat termín</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  ICT Pro s.r.o. · Brno: Sochorova 38 · Praha: Líbalova 1, Praha 11 ·
+  <a class="order" href="https://www.skoleni-ict.cz/kurz/Claude-Code-autonomni-agentni-vyvoj-MCP-integrace-CLPRG1.aspx">Detail kurzu CLPRG1</a>
+</div></footer>
+
+<script>
+// Proběhlé termíny se skryjí.
+document.querySelectorAll('.term').forEach(function (t) {
+  if (new Date(t.dataset.end + 'T23:59:59') < new Date()) t.hidden = true;
+});
+// Parametry kampaně (utm_*, gclid, fbclid) se přenesou do odkazů na web školení.
+var incoming = new URLSearchParams(location.search);
+document.querySelectorAll('a.order').forEach(function (a) {
+  var url = new URL(a.href);
+  incoming.forEach(function (value, key) {
+    if (/^(utm_|gclid$|fbclid$)/.test(key)) url.searchParams.set(key, value);
+  });
+  a.href = url.href;
+});
+</script>
+</body>
+</html>
