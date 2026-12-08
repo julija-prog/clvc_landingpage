@@ -11,4 +11,4 @@ Vzdálený repozitář: `origin` = https://github.com/julija-prog/clvc_landingpa
 3. Ověř výsledek: `git status -sb` a `git ls-remote origin`.
 4. Pokud push po přihlášení dál čeká a vzdálený repozitář se nezměnil, ukonči čekající příkaz a spusť `git push` znovu (při prvním nahrání uspěl až druhý pokus).
 
-Na uživatele mluv jenom francouzsky 
+
